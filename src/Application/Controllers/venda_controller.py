@@ -9,14 +9,21 @@ from src.Application.Service.venda_service import VendaService
 class VendaController:
 
     @staticmethod
-    def create_venda():
+    def create_venda(current_user):
         try:
             data = request.get_json()
 
             produto_id = data.get("product_id")
             quantidade = data.get("quantity")
 
-            venda = VendaService.create_venda(produto_id, quantidade)
+            if not produto_id or not quantidade:
+                return jsonify({"error": "Dados incompletos"}), 400
+
+            venda = VendaService.create_venda(
+                produto_id,
+                current_user.id,
+                quantidade
+            )
 
             return jsonify({
                 "message": "Venda criada com sucesso",
@@ -26,9 +33,8 @@ class VendaController:
         except Exception as e:
             return jsonify({"error": str(e)}), 400
 
-
     @staticmethod
-    def list_vendas():
+    def list_vendas(current_user):
         try:
             vendas = VendaService.list_vendas()
 
@@ -39,9 +45,8 @@ class VendaController:
         except Exception as e:
             return jsonify({"error": str(e)}), 400
 
-
     @staticmethod
-    def venda_detail(id):
+    def venda_detail(current_user, id):
         try:
             venda = VendaService.venda_detail(id)
 
@@ -52,9 +57,8 @@ class VendaController:
         except Exception as e:
             return jsonify({"error": str(e)}), 404
 
-
     @staticmethod
-    def cancel_venda(id):
+    def cancel_venda(current_user, id):
         try:
             VendaService.cancel_venda(id)
 
